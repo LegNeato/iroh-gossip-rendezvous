@@ -91,11 +91,31 @@ models requiring those properties, layer MLS / RFC 9420 on top.
 
 | Feature | Default | Purpose |
 |---|---|---|
+| `default-crypto-provider` | on | `iroh`'s default TLS crypto provider, *ring*, for the endpoint this crate binds |
+| `fast-apple-datapath` | on | `iroh`'s faster UDP datapath on Apple platforms |
+| `metrics` | on | Metrics collection in `iroh` and `iroh-gossip` |
+| `portmapper` | on | `iroh`'s UPnP, PCP, and NAT-PMP port mapping |
 | `sim` | off | Discrete-event simulator (`examples/simulator.rs`) + test-support exports |
 | `kani` | off | Build Kani proof harnesses (`#[kani::proof]` functions) |
 | `miri-compat` | off | Skip Miri-incompatible tests (`#[cfg_attr(miri, ignore)]`) |
 | `mainline-live` | off | Tests against the real public Mainline DHT (flaky, nightly-only) |
 | `test-support` | off | Exposes `Builder::dht_backend` for injecting an in-memory DHT in integration tests |
+
+The default features match the defaults of `iroh` and `iroh-gossip`. This
+crate turns those crates' default features off and passes each one through, so
+you can choose them from here.
+
+To build without *ring*, turn off `default-crypto-provider` and bring your own
+endpoint, built with the crypto provider you choose, with `Builder::endpoint`
+or `Builder::gossip`:
+
+```toml
+iroh-gossip-rendezvous = { version = "0.2", default-features = false, features = ["fast-apple-datapath", "metrics", "portmapper"] }
+```
+
+Without the feature this crate cannot bind an endpoint itself, so
+`Rendezvous::join` is not available, and `Builder::build` fails unless you
+supply an endpoint.
 
 ## MSRV
 

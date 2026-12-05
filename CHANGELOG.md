@@ -6,6 +6,24 @@ format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- **Features that pass through the defaults of `iroh` and `iroh-gossip`:**
+  `default-crypto-provider`, `fast-apple-datapath`, `metrics`, and
+  `portmapper`. They are this crate's default features, so a default build
+  resolves the same packages with the same features as before.
+
+### Changed
+
+- `iroh`, `iroh-gossip`, and `mainline` are now built with
+  `default-features = false`. Before, a dependent could not turn off `iroh`'s
+  defaults: this crate re-enabled them, so *ring* was always built. Now a
+  dependent can turn off `default-crypto-provider` and bring its own
+  endpoint with `Builder::endpoint` or `Builder::gossip`.
+- `Rendezvous::join` needs the `default-crypto-provider` feature. Without the
+  feature, a `Builder` without an endpoint fails in `build` with
+  `Error::Endpoint`.
+
 ## [0.2.1] — 2026-05-11
 
 ### Changed

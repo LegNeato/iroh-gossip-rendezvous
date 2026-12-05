@@ -36,6 +36,20 @@
 //! [`Rendezvous::sender`] or [`Rendezvous::subscribe`] must be dropped
 //! before — or kept alongside — the [`Rendezvous`].
 //!
+//! ## Features
+//!
+//! The default features match the defaults of `iroh` and `iroh-gossip`.
+//! `fast-apple-datapath`, `metrics`, and `portmapper` turn on the feature of
+//! the same name in those crates. `default-crypto-provider` turns on `iroh`'s
+//! default TLS crypto provider, which `Rendezvous::join` and [`Builder`]
+//! use for the endpoint they bind. Nothing else turns these on, so
+//! `default-features = false` removes them from the build.
+//!
+//! Without `default-crypto-provider` this crate has no TLS crypto provider
+//! to bind an endpoint with. Bring your own endpoint with
+//! [`Builder::endpoint`] or [`Builder::gossip`]; otherwise [`Builder::build`]
+//! fails with [`Error::Endpoint`].
+//!
 //! [`iroh-gossip`]: https://docs.rs/iroh-gossip
 //! [Mainline DHT]: https://en.wikipedia.org/wiki/Mainline_DHT
 
