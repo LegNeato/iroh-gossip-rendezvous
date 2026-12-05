@@ -39,11 +39,17 @@ impl Rendezvous {
     /// One-call join. Equivalent to
     /// `Rendezvous::builder().passphrase(…).app_salt(…).build().await`.
     ///
+    /// It binds an endpoint with the default crypto provider, so it needs the
+    /// `default-crypto-provider` feature. Without the feature, use the
+    /// builder and give it an endpoint.
+    ///
     /// # Errors
     ///
     /// Returns [`Error::EmptyPassphrase`] / [`Error::EmptyAppSalt`] if
     /// either argument is empty, or wraps an underlying iroh/iroh-gossip/DHT
     /// failure if the network layer can't start.
+    #[cfg(feature = "default-crypto-provider")]
+    #[cfg_attr(docsrs, doc(cfg(feature = "default-crypto-provider")))]
     pub async fn join(passphrase: &str, app_salt: &str) -> Result<Self> {
         Builder::default()
             .passphrase(passphrase)

@@ -82,6 +82,20 @@ pub(crate) struct GossipConfig {
     pub bootstrap_peers: Vec<PublicKey>,
 }
 
+/// Start the endpoint this crate binds when the caller supplies none.
+#[cfg(feature = "default-crypto-provider")]
+fn endpoint_builder() -> iroh::endpoint::Builder {
+    Endpoint::builder(iroh::endpoint::presets::N0)
+}
+
+/// Without a default crypto provider this crate cannot bind an endpoint.
+/// `Empty` sets no provider, so `iroh` refuses to bind and the caller gets
+/// its error.
+#[cfg(not(feature = "default-crypto-provider"))]
+fn endpoint_builder() -> iroh::endpoint::Builder {
+    Endpoint::builder(iroh::endpoint::presets::Empty)
+}
+
 /// Build the endpoint (if not supplied) and subscribe to the topic. Spawns
 /// the accept loop and the event fan-out task into `tasks`.
 pub(crate) async fn build(
@@ -94,7 +108,7 @@ pub(crate) async fn build(
         Some(ep) => ep,
         None => {
             let secret = cfg.secret_key.unwrap_or_else(SecretKey::generate);
-            Endpoint::builder(iroh::endpoint::presets::N0)
+            endpoint_builder()
                 .secret_key(secret)
                 .alpns(vec![iroh_gossip::ALPN.to_vec()])
                 .bind()
